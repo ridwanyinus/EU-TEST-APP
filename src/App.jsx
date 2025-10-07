@@ -1,68 +1,78 @@
 import { useState } from "react";
 
 function App() {
-  const [numberPlate, setNumberPlate] = useState("");
   const [carData, setCarData] = useState(null);
   const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [inputValue, setInputValue] = useState("");
 
-  const fetchCarDetails = async (plate) => {
-    if (!plate) {
-      setError("Please enter a car number plate");
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    setCarData(null);
-
+  const fetchCarDetails = async (numberPlate) => {
     try {
-      const response = await fetch(`http://localhost:3001/api/car/${plate}`);
-      if (!response.ok) {
-        throw new Error("Failed to fetch data");
-      }
+      const response = await fetch(`http://localhost:3001/api/car/${numberPlate}`);
       const data = await response.json();
       setCarData(data);
+      setError(null);
     } catch (error) {
-      console.error(error);
       setError("Failed to fetch car details");
-    } finally {
-      setLoading(false);
+      console.error(error);
     }
   };
 
-  const handleKeyDown = (event) => {
-    if (event.key === "Enter") {
-      fetchCarDetails(numberPlate);
+  const handleSearch = () => {
+    if (inputValue.trim() !== "") {
+      fetchCarDetails(inputValue.trim());
     }
   };
+
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  };
+
+  // Format date as "day.month.year"
+  const formatDate = (dateString) => {
+    if (!dateString) return "N/A";
+    const date = new Date(dateString);
+    return `${date.getDate().toString().padStart(2, "0")}.${(date.getMonth() + 1)
+      .toString()
+      .padStart(2, "0")}.${date.getFullYear()}`;
+  };
+
+  const modelName =
+    carData?.kjoretoy?.godkjenning?.tekniskGodkjenning?.tekniskeData?.generelt
+      ?.handelsbetegnelse?.[0] || "Unknown Model";
+
+  const firstRegDate = formatDate(
+    carData?.kjoretoy?.forstegangsregistrering?.registrertForstegangNorgeDato
+  );
 
   return (
-    <div>
-      <h2>Car Details Lookup</h2>
+    <>
+      <h2>Vehicle Info</h2>
+
       <input
         type="text"
         placeholder="F.eks. AB12345"
-        value={numberPlate}
-        onChange={(e) => setNumberPlate(e.target.value.toUpperCase())}
-        onKeyDown={handleKeyDown}
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        onKeyDown={handleKeyPress}
       />
-
-      <button onClick={() => fetchCarDetails(numberPlate)}>
-        Hent opplysninger
-      </button>
+      <button onClick={handleSearch}>Hent opplysninger</button>
 
       {error && <p style={{ color: "red" }}>{error}</p>}
 
-      {loading && <p>Loading car data...</p>}
+      {!carData && !error && <p>Enter a number plate and press Enter or Search</p>}
 
       {carData && (
-        <div style={{ marginTop: "20px" }}>
-          <p><strong>Vehicle Info (Raw JSON):</strong></p>
+        <div>
+          <p><strong>Model:</strong> {modelName}</p>
+          <p><strong>First Registered:</strong> {firstRegDate}</p>
+          <hr />
+          <p><strong>Full Response (Raw JSON):</strong></p>
           <pre>{JSON.stringify(carData, null, 2)}</pre>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
