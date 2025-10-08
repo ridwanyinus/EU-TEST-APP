@@ -1,14 +1,16 @@
 import { useState } from "react";
+import CarSearchForm from "./components/CarSearchForm";
+import Dropdown from "./components/Dropdown";
+import Loader from "./components/Loader/Loader";
 
 function App() {
   const [carData, setCarData] = useState(null);
   const [error, setError] = useState(null);
-  const [inputValue, setInputValue] = useState("");
   const [loading, setLoading] = useState(false);
 
   const fetchCarDetails = async (numberPlate) => {
-    if (!numberPlate.trim()) {
-      setError("Please enter a car number plate.");
+    if (!numberPlate) {
+      setError("Please enter a valid number plate.");
       return;
     }
 
@@ -22,29 +24,14 @@ function App() {
 
       const data = await response.json();
       setCarData(data);
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
       setError("Failed to fetch car details. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleKeyPress = (e) => {
-    if (e.key === "Enter") {
-      fetchCarDetails(inputValue);
-    }
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    return `${date.getDate().toString().padStart(2, "0")}.${(date.getMonth() + 1)
-      .toString()
-      .padStart(2, "0")}.${date.getFullYear()}`;
-  };
-
-  // Extract brand safely (it's an object)
   const brandObj =
     carData?.kjoretoy?.godkjenning?.tekniskGodkjenning?.tekniskeData?.generelt
       ?.merke?.[0];
@@ -54,41 +41,49 @@ function App() {
     carData?.kjoretoy?.godkjenning?.tekniskGodkjenning?.tekniskeData?.generelt
       ?.handelsbetegnelse?.[0] || "Unknown Model";
 
-  const firstRegDate = formatDate(
-    carData?.kjoretoy?.forstegangsregistrering?.registrertForstegangNorgeDato
-  );
+  const regNumber = carData?.kjoretoy?.kjoretoyId?.kjennemerke || "N/A";
+  const kontrollfristDate =
+    carData?.kjoretoy?.periodiskKjoretoyKontroll?.kontrollfrist;
+
+  const formatDate = (dateString) => {
+    if (!dateString) return "N/A";
+    const date = new Date(dateString);
+    return `${date.getDate().toString().padStart(2, "0")}.${(date.getMonth() + 1)
+      .toString()
+      .padStart(2, "0")}.${date.getFullYear()}`;
+  };
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Car Details Lookup</h2>
+    <div className="max-w-7xl mx-auto p-4">
+      <a className="border border-green-600 flex items-center text-[#697277] md:mt-40 mt-20 mb-[24px] xl:pl-24 cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#697277" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>
+        <h2 className="md:text-md text-sm "><span className="border-b-[2px] border-[#697277] hover:border-b-[3px] hover:border-[#2f3132]">Vehicle Information</span></h2>
+      </a>
+      <main className="border border-black w-full md:flex md:justify-center md:items-center ">
+        <div className="border border-blue-500 md:max-w-[60rem] ">
 
-      <input
-        type="text"
-        placeholder="Enter Car Number (e.g. EJ60298)"
-        value={inputValue}
-        onChange={(e) => setInputValue(e.target.value.toUpperCase())}
-        onKeyDown={handleKeyPress}
-        style={{ padding: "8px", width: "220px", marginRight: "10px" }}
-      />
-      <button onClick={() => fetchCarDetails(inputValue)} style={{ padding: "8px 12px" }}>
-        Search
-      </button>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      {loading && <p>Loading car data...</p>}
+        <CarSearchForm onSearch={fetchCarDetails} />
 
-      {carData && !loading && (
-        <div style={{ marginTop: "20px" }}>
-          <p><strong>Brand:</strong> {brand}</p>
-          <p><strong>Model:</strong> {model}</p>
-          <p><strong>First Registered:</strong> {firstRegDate}</p>
-          <hr />
-          <p><strong>Full API Response (Raw JSON):</strong></p>
-          <pre>{JSON.stringify(carData, null, 2)}</pre>
+        {loading && <Loader />}
+        {error && <p style={{ color: "red" }}>{error}</p>}
+
+        {carData && !loading && (
+          <>
+            <h1>
+              {regNumber} {brand} {model}
+            </h1>
+
+            <Dropdown title="EU Control">
+              <p>Deadline for approved EU control</p>
+              <p>{formatDate(kontrollfristDate)}</p>
+            </Dropdown>
+          </>
+        )}
         </div>
-      )}
+      </main>
     </div>
   );
 }
 
-export default App;
+export default App
