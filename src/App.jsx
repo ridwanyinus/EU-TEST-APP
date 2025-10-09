@@ -56,7 +56,7 @@ function App() {
   return (
     <div className="max-w-7xl mx-auto p-4">
       <a className=" flex items-center text-[#697277] md:mt-40 mt-20 mb-[24px] xl:pl-24 cursor-pointer">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#697277" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#697277" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>
         <h2 className="md:text-md text-sm "><span className="border-b-[2px] border-[#697277] hover:border-b-[3px] hover:border-[#2f3132]">Vehicle Information</span></h2>
       </a>
       <main className="w-full md:flex md:justify-center md:items-center ">

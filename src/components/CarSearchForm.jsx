@@ -15,7 +15,7 @@ function CarSearchForm({ onSearch }) {
             <p className="text-xl md:w-[63%] md:mb-[24px] mb-[16px] ">Find information such as the deadline for EU inspection, and get information about the vehicle's engine, weight, tires and emissions.</p>
             <div>
                 <p className="mb-[24px]">
-                    <div className="text-[18px] font-light leading-[1.5] text-[#697277]">You must fill in fields marked with<span style={{ color: "red" }}>*</span></div>
+                    <span className="text-[18px] font-light leading-[1.5] text-[#697277]">You must fill in fields marked with<span style={{ color: "red" }}>*</span></span>
                 </p>
             </div>
         </div>
