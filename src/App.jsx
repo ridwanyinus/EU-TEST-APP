@@ -19,7 +19,9 @@ function App() {
     setCarData(null);
 
     try {
-      const response = await fetch(`http://localhost:3001/api/car/${numberPlate}`);
+      const API_BASE_URL = import.meta.env.VITE_API_URL;
+      const response = await fetch(`${API_BASE_URL}/api/car/${numberPlate}`);
+
       if (!response.ok) throw new Error("Failed to fetch data");
 
       const data = await response.json();
@@ -63,10 +65,12 @@ function App() {
         <div className="md:max-w-[60rem] ">
 
 
-        <CarSearchForm onSearch={fetchCarDetails} />
+        <CarSearchForm onSearch={fetchCarDetails} onClear={() => {
+                setCarData(null);
+                setError(null);}} />
 
         {loading && <Loader />}
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        {error && <p className="bg-red-200 font-medium border-4 border-red-400 w-fit py-6 px-8 flex items-center gap-2"> <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-circle-x-icon lucide-circle-x"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg> <span className="text-red-600">{error} </span></p>}
 
         {carData && !loading && (
           <>

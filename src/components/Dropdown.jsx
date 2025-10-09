@@ -14,7 +14,11 @@ function Dropdown({ title, children }) {
           <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" width={34} height={34} fill="none" stroke="#444f55" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-chevron-down-icon lucide-chevron-down"><path d="m6 9 6 6 6-6"/></svg>
         }
       </div>
-        {isOpen && <div className="text-left font-normal">{children}</div>}
+        {isOpen && (
+            <div className="text-left font-normal transition-all duration-500 ease-in-out">
+              {children}
+            </div>
+          )}
      </button>
     </div>
   );
