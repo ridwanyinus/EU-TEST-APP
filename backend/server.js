@@ -2,11 +2,14 @@
 import express from "express";
 import fetch from "node-fetch";
 import cors from "cors";
+import dotenv from "dotenv";
 
 const app = express();
 app.use(cors());
 
-const API_URL = "https://kjoretoyoppslag.atlas.vegvesen.no/ws/no/vegvesen/kjoretoy/kjoretoyoppslag/v2/oppslag/raw/";
+dotenv.config();
+
+const API_URL = process.env.API_URL;
 
 // Endpoint that proxies the external API
 app.get("/api/car/:plate", async (req, res) => {
